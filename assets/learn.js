@@ -9,6 +9,14 @@
   function st() { var v = get(); v.done = v.done || {}; v.quiz = v.quiz || {}; return v; }
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return [].slice.call((r || document).querySelectorAll(s)); }
+  /* words: English here; a translated page carries its own in <script id="lx-ui" type="application/json"> */
+  var UI = { done: 'Done', cdone: 'Course done. Read it again →', cont_a: 'Continue the course →', cont: 'Continue the course', undo: 'Done ✓ (press to undo)',
+    score: 'You got {r} of {n} right.', well: 'Well done.', welldone: 'Well done: this lesson is marked as done.', again: 'Read the parts you missed and try again.',
+    right: 'Right.', wrong: 'Not quite.', last: 'Last time you got {r} of {n} right.', of: '{d} of {n} lessons done' };
+  (function () { var e = document.getElementById('lx-ui'); if (!e) return; try { var o = JSON.parse(e.textContent); for (var k in o) UI[k] = o[k]; } catch (x) {} })();
+  function W(k, o) { var v = UI[k]; for (var a in (o || {})) v = v.split('{' + a + '}').join(o[a]); return v; }
+  /* a lesson's address in this page's language: the page's own link to it (build.py points those at translated pages), else the English one */
+  function href(p) { var a = document.querySelector('a[data-lesson="' + p + '"]'); return a ? a.getAttribute('href') : p; }
   var COURSES = {};   /* course id -> [lesson paths], read from the pages' own lists */
 
   function courseMap() {
@@ -22,7 +30,7 @@
     $$('[data-lesson]').forEach(function (a) {
       var p = a.getAttribute('data-lesson'), li = a.closest('li') || a;
       li.classList.toggle('lx-ok', !!v.done[p]);
-      if (v.done[p]) a.setAttribute('title', 'Done'); else a.removeAttribute('title');
+      if (v.done[p]) a.setAttribute('title', W('done')); else a.removeAttribute('title');
     });
     $$('[data-course-bar]').forEach(function (bar) {
       var id = bar.getAttribute('data-course-bar'), list = COURSES[id] || coursePaths(id);
@@ -30,18 +38,18 @@
       var n = list.filter(function (p) { return v.done[p]; }).length, pc = Math.round(n * 100 / list.length);
       var i = bar.querySelector('i'); if (i) i.style.width = pc + '%';
       bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', String(pc));
-      bar.setAttribute('aria-label', n + ' of ' + list.length + ' lessons done');
-      var l = $('[data-course-l="' + id + '"]'); if (l) l.textContent = n ? n + ' of ' + list.length + ' lessons done' : '';
-      var card = $('[data-course-card="' + id + '"] .lx-go'); if (card && n) card.textContent = n === list.length ? 'Course done. Read it again →' : 'Continue the course →';
+      bar.setAttribute('aria-label', W('of', { d: n, n: list.length }));
+      var l = $('[data-course-l="' + id + '"]'); if (l) l.textContent = n ? W('of', { d: n, n: list.length }) : '';
+      var card = $('[data-course-card="' + id + '"] .lx-go'); if (card && n) card.textContent = n === list.length ? W('cdone') : W('cont_a');
       var start = $('[data-course-start="' + id + '"]');
       if (start && n && n < list.length) {
         var next = list.filter(function (p) { return !v.done[p]; })[0];
-        if (next) { start.href = next; start.textContent = 'Continue the course'; }
+        if (next) { start.href = href(next); start.textContent = W('cont'); }
       }
     });
     var r = $('[data-resume]');
     if (r && v.last && v.last.p && !document.body.hasAttribute('data-no-resume')) {
-      $('[data-resume-t]', r).textContent = v.last.t || v.last.p; $('[data-resume-a]', r).href = v.last.p; r.hidden = false;
+      $('[data-resume-t]', r).textContent = v.last.t || v.last.p; $('[data-resume-a]', r).href = href(v.last.p); r.hidden = false;
     }
   }
   /* the front page lists every course's lessons; course pages and lessons list one course */
@@ -65,7 +73,7 @@
     var p = page.getAttribute('data-lesson-page'), h = $('h1', page), v = st();
     v.last = { p: p, t: h ? h.textContent.trim() : p, at: Date.now() }; put(v);
     var btn = $('[data-mark-done]'), msg = $('.lx-donemsg');
-    function show() { var d = !!st().done[p]; if (btn) { btn.textContent = d ? 'Done ✓ (press to undo)' : 'Mark this lesson as done'; btn.classList.toggle('primary', !d); } if (msg) msg.hidden = !d; }
+    function show() { var d = !!st().done[p]; if (btn) { if (!btn.dataset.mark) btn.dataset.mark = btn.textContent; btn.textContent = d ? W('undo') : btn.dataset.mark; btn.classList.toggle('primary', !d); } if (msg) msg.hidden = !d; }
     if (btn) btn.addEventListener('click', function () { var w = st(); if (w.done[p]) delete w.done[p]; else w.done[p] = Date.now(); put(w); show(); paint(); });
     show();
     var qz = $('[data-quiz]'); if (!qz) return;
@@ -75,7 +83,7 @@
       if (asked.length < qs.length) { score.textContent = asked.length ? right.length + ' right so far, ' + (qs.length - asked.length) + ' to go.' : ''; return; }
       var w = st(); w.quiz[p] = [right.length, qs.length];
       var pass = right.length * 10 >= qs.length * 6;
-      score.textContent = 'You got ' + right.length + ' of ' + qs.length + ' right. ' + (pass ? (w.done[p] ? 'Well done.' : 'Well done: this lesson is marked as done.') : 'Read the parts you missed and try again.');
+      score.textContent = W('score', { r: right.length, n: qs.length }) + ' ' + (pass ? (w.done[p] ? W('well') : W('welldone')) : W('again'));
       if (pass && !w.done[p]) w.done[p] = Date.now();
       put(w); show(); paint();
     }
@@ -91,7 +99,7 @@
             else if (o === b) o.classList.add('lx-wrong');
           });
           var why = $('.lx-why', q), res = $('.lx-res', q);
-          res.textContent = i === ok ? 'Right.' : 'Not quite.'; why.classList.toggle('bad', i !== ok); why.hidden = false;
+          res.textContent = i === ok ? W('right') : W('wrong'); why.classList.toggle('bad', i !== ok); why.hidden = false;
           total();
         });
       });
@@ -104,7 +112,7 @@
       });
       score.textContent = ''; qs[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
     });
-    var old = st().quiz[p]; if (old) score.textContent = 'Last time you got ' + old[0] + ' of ' + old[1] + ' right.';
+    var old = st().quiz[p]; if (old) score.textContent = W('last', { r: old[0], n: old[1] });
   }
 
   function glossary() {
