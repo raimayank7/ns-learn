@@ -784,6 +784,7 @@ html.in-app section:has(> [data-chq-bulk]) { display: none !important }
 
 /* Keys from Nivesh Sahayak (nskey.js, owner 4 Dec 2026): what a key switches off, and the business name beside NSBiz */
 html.lic-s :is([data-sponsor],.sponsor-slot,.sponsor,.sp-promo){display:none!important}
+html.lic-s a[data-hsec="do/promo/offers/"]{display:none!important}
 html.lic-u :is(a[href="/support/"],a[href$="niveshsahayak.in/support/"],a[href*="sponsor.niveshsahayak.in"],.free-line a){display:none!important}
 .lic-bn{display:inline-flex;align-items:center;gap:8px;min-width:0;margin-inline-start:10px;padding-inline-start:10px;border-inline-start:1px solid var(--line);font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden}
 .lic-bn img{height:28px;width:auto;max-width:56px;object-fit:contain;border-radius:4px}
