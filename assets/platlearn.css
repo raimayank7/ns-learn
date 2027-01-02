@@ -90,7 +90,23 @@
 .lx-syl{list-style:none;margin:8px 0 0;padding:0}
 .lx-syl a{display:flex;gap:10px;align-items:flex-start;padding:7px 6px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}
 .lx-syl a:hover{background:var(--surface2)}.lx-syl .on a{background:var(--surface2);font-weight:700}
-.lx-syl .lx-n{width:24px;height:24px;font-size:12px}
+.lx-syl .lx-n{width:24px;height:24px;font-size:12px}.lx-syl .lx-ok .lx-n{font-size:0}
+.lx-toc{display:none}
+.lx-toch{display:block;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin:0 0 6px}
+.lx-toc ol{list-style:none;margin:0;padding:0}.lx-toc li a{display:block;padding:7px 6px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.35}.lx-toc li a:hover{background:var(--surface2)}
+.lx-main h2{scroll-margin-top:84px}
+@media (min-width:1100px){
+  .lx-shell.three{grid-template-columns:230px minmax(0,1fr) 260px;gap:24px;max-width:1460px}
+  .lx-shell.three .lx-toc{grid-column:1;grid-row:1}
+  .lx-shell.three .lx-main{grid-column:2;grid-row:1}
+  .lx-shell.three .lx-side{grid-column:3;grid-row:1}
+  .lx-shell.three .lx-toc,.lx-shell.three .lx-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:84px;height:calc(100vh - 100px);overflow:hidden}
+  .lx-shell.three .lx-roll{flex:0 1 auto;min-height:0;overflow:auto;display:grid;gap:14px;align-content:start}
+  .lx-shell.three .side-sp{flex:none}
+}
+@media (min-width:1280px){.lx-shell.three{grid-template-columns:260px minmax(0,1fr) 300px;gap:32px}}
+@media (min-width:1100px) and (max-height:900px){.lx-shell .side-sp.mid-pic .sponsor img{height:64px}.lx-shell .side-sp .sponsor span>span:not(.sp-fine){display:none}}
+@media (min-width:1280px){.lx-shell.has-right{grid-template-columns:270px minmax(0,1fr) 250px;gap:28px}.lx-right{display:block;position:sticky;top:84px;height:calc(100vh - 100px);overflow:hidden}}
 .lx-other{display:grid;gap:2px}.lx-other b{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--soft);margin:0 0 4px}
 .lx-other a{padding:6px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px}.lx-other a:hover{background:var(--surface2)}
 @media (min-width:1100px){

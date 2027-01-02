@@ -130,7 +130,26 @@
     });
   }
 
-  function go() { courseMap(); lesson(); glossary(); paint(); }
+  /* a lesson on a computer (owner 2 Jan 2027): the lesson's own headings on the left, the course with its progress on the right */
+  function columns() {
+    var shell = $('.lx-shell'), side = shell && $('.lx-side', shell), main = shell && $('.lx-main', shell);
+    if (!side || !main || shell.classList.contains('three')) return;
+    var heads = $$('h2', main).filter(function (h) { return !h.closest('.faq, details, .pk-place, [data-sponsor]') && h.textContent.trim(); });
+    var toc = document.createElement('aside'), box = document.createElement('nav'), roll = document.createElement('div'), ol = document.createElement('ol');
+    var en = /^en/.test(document.documentElement.getAttribute('data-page-lang') || 'en');
+    var title = !en && window.NS && NS.t ? NS.t('ab.toc') : 'In this article';
+    toc.className = 'lx-toc'; box.className = 'lx-sbox'; roll.className = 'lx-roll'; box.setAttribute('aria-label', title);
+    var t = document.createElement('small'); t.className = 'lx-toch'; t.textContent = title; box.appendChild(t);
+    heads.forEach(function (h, i) {
+      if (!h.id) h.id = 'part-' + (i + 1);
+      var li = document.createElement('li'), a = document.createElement('a'); a.href = '#' + h.id; a.textContent = h.textContent.trim(); li.appendChild(a); ol.appendChild(li);
+    });
+    box.appendChild(ol); roll.appendChild(box); toc.appendChild(roll); shell.insertBefore(toc, shell.firstChild);
+    var list = document.createElement('div'); list.className = 'lx-roll';
+    while (side.firstChild) list.appendChild(side.firstChild);
+    side.appendChild(list); shell.classList.add('three');
+  }
+  function go() { courseMap(); lesson(); columns(); glossary(); paint(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go();
   window.addEventListener('storage', function (e) { if (e.key === KEY) paint(); });
 })();
